@@ -7,7 +7,7 @@ from datetime import date
 # get codelists
 import codelists
 
-# remove private prescriptions
+# remove private prescriptions filter to only relevent prescriptions
 medications = (
     medications.where(medications.medication_status != 6)
     .where(medications.dmd_code.is_in(codelists.acute_1))
@@ -50,12 +50,6 @@ dataset.configure_dummy_data(
 followup_end = minimum_of(death_date, practice_registrations.for_patient_on(index_date).end_date, end_date)
 dataset.add_column("followup_end", followup_end)
 
-# get patients with at least one medication record in relevant period
-dataset.meds_exist = (
-    medications.where(medications.date.is_on_or_between(index_date, followup_end))
-    .exists_for_patient()
-)
-
 # add basic patient demographics
 dataset.patient_age = patients.age_on(index_date)
 dataset.patient_sex = patients.sex
@@ -86,18 +80,20 @@ dataset.repeat_count = (
 
 claim_permissions("event_level_data")
 
+eld_issues = medications.where(medications.date.is_on_or_before(followup_end))
+
 dataset.add_event_table(
     "issues",
-    consultation_date = medications.date,
-    repeat_id = medications.repeat_medication_id,
-    dmd_code = medications.dmd_code
+    consultation_date = eld_issues.date,
+    repeat_id = eld_issues.repeat_medication_id,
+    issue_code = eld_issues.dmd_code
 )
 
 dataset.add_event_table(
     "repeats",
-    consultation_date = repeat_medications.date,
+    record_date = repeat_medications.date,
     start_date = repeat_medications.start_date,
     end_date = repeat_medications.end_date,
     repeat_id = repeat_medications.repeat_medication_id,
-    dmd_code = repeat_medications.dmd_code
+    repeat_code = repeat_medications.dmd_code
 )
