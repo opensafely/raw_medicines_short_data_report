@@ -12,7 +12,7 @@ meds = pd.read_csv('dummy_tables/medications_raw.csv')
 rep_meds = pd.read_csv('dummy_tables/repeat_medications_raw.csv')
 
 # Define date range
-index_date = pd.Timestamp('1900-01-01')
+index_date = pd.Timestamp('2010-01-01')
 last_date = pd.Timestamp('2025-12-31')
 
 # Load eligible dm+d codes
