@@ -11,3 +11,10 @@ actions:
       highly_sensitive:
         dataset: output/extract/*.arrow
 
+  check_dataset:
+    run: r:v2 analysis/dataset_checks.R
+    needs:
+      - generate_dataset
+    outputs:
+      moderately_sensitive:
+        skim: output/*_dataset_skim.txt
